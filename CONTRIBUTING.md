@@ -1,56 +1,47 @@
 # Contributing to ChainETL
 
-Thank you for your interest in contributing to ChainETL! This document provides guidelines and instructions for contributing.
+Thank you for your interest in contributing to ChainETL! 🎉
+
+We welcome contributions from everyone, whether you're fixing a typo, reporting a bug, or adding a major feature. This guide will help you get started.
+
+---
+
+## Table of Contents
+
+- [Code of Conduct](#code-of-conduct)
+- [Getting Started](#getting-started)
+- [How to Contribute](#how-to-contribute)
+- [Development Workflow](#development-workflow)
+- [Pull Request Process](#pull-request-process)
+- [Adding a New Chain](#adding-a-new-chain)
+- [Coding Standards](#coding-standards)
+- [Testing Guidelines](#testing-guidelines)
+- [Getting Help](#getting-help)
+
+---
 
 ## Code of Conduct
 
-By participating in this project, you agree to maintain a respectful and inclusive environment for all contributors.
+By participating in this project, you agree to:
+- Be respectful and inclusive of all contributors
+- Welcome newcomers and help them get started
+- Provide constructive feedback
+- Focus on what is best for the community
 
-## How to Contribute
+We're building this project together. Let's make it a great experience for everyone!
 
-### Reporting Bugs
+---
 
-If you find a bug, please open an issue with:
+## Getting Started
 
-1. **Clear title**: Describe the issue concisely
-2. **Steps to reproduce**: Provide detailed steps
-3. **Expected behavior**: What should happen
-4. **Actual behavior**: What actually happens
-5. **Environment**: OS, Python version, ChainETL version
-6. **Logs**: Include relevant error messages or logs
+### Prerequisites
 
-Example:
-```
-Title: Checkpoint not saved after successful sync
+- **Python 3.11+**
+- **PostgreSQL** (for testing)
+- **uv** (recommended) or pip
+- **Git**
 
-Steps to reproduce:
-1. Run `chainetl sync --chain ethereum --start-block 18000000`
-2. Sync completes successfully
-3. Run `chainetl status --chain ethereum`
-4. Checkpoint shows as None
-
-Expected: Checkpoint should be saved
-Actual: Checkpoint is null
-Environment: macOS 14, Python 3.11, ChainETL main branch
-Logs: [attach logs]
-```
-
-### Suggesting Features
-
-We welcome feature suggestions! Please open an issue with:
-
-1. **Use case**: Describe the problem you're trying to solve
-2. **Proposed solution**: How you'd like it to work
-3. **Alternatives**: Other approaches you've considered
-4. **Priority**: How important is this to you?
-
-### Pull Requests
-
-We love pull requests! Here's the process:
-
-## Development Setup
-
-### 1. Fork and Clone
+### Fork and Clone
 
 ```bash
 # Fork the repository on GitHub, then:
@@ -58,352 +49,452 @@ git clone https://github.com/YOUR_USERNAME/chainetl.git
 cd chainetl
 ```
 
-### 2. Install Dependencies
+### Install Dependencies
 
 ```bash
-# Install using uv (recommended)
+# Install all dependencies including dev tools
 uv sync --all-extras
 
 # Or using pip
 pip install -e ".[dev]"
 ```
 
-### 3. Set Up Pre-Commit Hooks (Optional)
+### Set Up Development Environment
 
 ```bash
-# Install pre-commit
-uv pip install pre-commit
+# Create .env file
+cp .env.example .env
 
-# Set up git hooks
-pre-commit install
+# Create test database
+createdb chainetl_test
+
+# Edit .env with your config
+DATABASE_URL=postgresql://localhost/chainetl_test
+ETHEREUM_RPC_URL=https://eth.llamarpc.com
+BASE_RPC_URL=https://mainnet.base.org
 ```
 
-### 4. Create a Branch
+### Run Tests
 
 ```bash
-# Create a feature branch
-git checkout -b feature/your-feature-name
+# Run all tests
+uv run pytest
 
-# Or a bugfix branch
-git checkout -b fix/bug-description
+# Run with coverage
+uv run pytest --cov=src --cov-report=html
 ```
+
+If all tests pass, you're ready to start contributing! ✅
+
+---
+
+## How to Contribute
+
+### Reporting Bugs
+
+Found a bug? Please open an issue with:
+
+**Template:**
+```markdown
+## Bug Description
+Clear description of the issue
+
+## Steps to Reproduce
+1. Run `chainetl sync --chain ethereum --start-block 18000000`
+2. Observe error
+
+## Expected Behavior
+Checkpoint should be saved after successful sync
+
+## Actual Behavior
+Checkpoint shows as None
+
+## Environment
+- OS: macOS 14
+- Python: 3.11.5
+- ChainETL: main branch (commit abc123)
+
+## Logs
+```
+[Attach relevant logs here]
+```
+```
+
+### Suggesting Features
+
+Have an idea? Open an issue with:
+
+**Template:**
+```markdown
+## Feature Request
+
+**Use Case:**
+I want to extract Polygon data for DeFi analytics
+
+**Proposed Solution:**
+Add PolygonExtractor that implements BaseExtractor interface
+
+**Alternatives Considered:**
+- Using existing Ethereum extractor (doesn't capture Polygon-specific fields)
+- Manual RPC calls (not sustainable)
+
+**Priority:**
+Medium - would help with our analytics pipeline
+```
+
+### Improving Documentation
+
+Documentation improvements are always welcome!
+- Fix typos or unclear explanations
+- Add examples or tutorials
+- Improve code comments
+- Update README or guides
+
+Just submit a PR with your changes.
+
+---
 
 ## Development Workflow
 
-### Making Changes
+### 1. Create a Branch
 
-1. **Write code**: Implement your feature or fix
-2. **Add tests**: Ensure your code is tested
-3. **Update docs**: Update relevant documentation
-4. **Run checks**: Ensure all quality checks pass
-
-### Code Style
-
-We follow strict code quality standards:
-
-**Linting with Ruff:**
 ```bash
-# Check for issues
-uv run ruff check .
+# For features
+git checkout -b feature/add-polygon-support
 
-# Fix auto-fixable issues
-uv run ruff check --fix .
+# For bug fixes
+git checkout -b fix/checkpoint-save-issue
 
-# Format code
-uv run ruff format .
+# For documentation
+git checkout -b docs/update-installation-guide
 ```
 
-**Type Checking with Mypy:**
+### 2. Make Your Changes
+
+- Write clean, readable code
+- Add tests for new functionality
+- Update documentation as needed
+- Follow existing code patterns
+
+### 3. Test Your Changes
+
 ```bash
-# Run type checker
-uv run mypy src/
-
-# Should show: Success: no issues found
-```
-
-**Code Standards:**
-- Use type hints for all function parameters and return values
-- Maximum line length: 100 characters
-- Use docstrings for all public functions and classes
-- Follow PEP 8 style guide
-
-### Writing Tests
-
-All new code should include tests:
-
-**Test Structure:**
-```python
-def test_feature_description() -> None:
-    """Test that feature works as expected."""
-    # Arrange
-    extractor = EthereumExtractor(rpc_url="https://eth.llamarpc.com")
-
-    # Act
-    result = extractor.extract_block(18000000)
-
-    # Assert
-    assert result.number == 18000000
-    assert result.hash.startswith("0x")
-```
-
-**Running Tests:**
-```bash
-# Run all tests
+# Run tests
 uv run pytest
 
 # Run specific test file
 uv run pytest tests/test_extractors.py
 
-# Run with coverage
-uv run pytest --cov=src --cov-report=term-missing
+# Check code quality
+uv run ruff check .
+uv run mypy src/
 
-# Target: >85% coverage
+# Format code
+uv run ruff format .
 ```
 
-**Test Categories:**
-- Unit tests: Test individual functions/classes
-- Integration tests: Test component interactions
-- End-to-end tests: Test full workflows
+### 4. Commit Your Changes
 
-### Documentation
+Use conventional commit messages:
 
-Update documentation when adding features:
+```bash
+# Features
+git commit -m "feat: add Polygon chain support"
 
-1. **Docstrings**: Add/update function and class docstrings
-2. **README.md**: Update if adding user-facing features
-3. **examples/**: Add examples for new functionality
-4. **docs/**: Update technical documentation
+# Bug fixes
+git commit -m "fix: ensure checkpoint saves after successful sync"
 
-**Docstring Format:**
-```python
-def extract_block(self, block_number: int) -> Block:
-    """Extract a single block from the blockchain.
+# Documentation
+git commit -m "docs: update installation instructions"
 
-    Args:
-        block_number: Block number to extract
+# Tests
+git commit -m "test: add tests for BaseL2Extractor"
 
-    Returns:
-        Block data
-
-    Raises:
-        ValueError: If block not found
-    """
-    pass
+# Refactoring
+git commit -m "refactor: simplify RPC client error handling"
 ```
 
-## Commit Guidelines
+### 5. Push and Create PR
 
-### Commit Messages
-
-Follow conventional commit format:
-
-```
-type(scope): short description
-
-Longer description if needed.
-
-- Bullet points for details
-- More context
-
-Closes #123
+```bash
+git push origin feature/add-polygon-support
 ```
 
-**Types:**
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation changes
-- `test`: Adding or updating tests
-- `refactor`: Code refactoring
-- `perf`: Performance improvements
-- `chore`: Maintenance tasks
+Then open a Pull Request on GitHub.
 
-**Examples:**
-```
-feat(base): add Base L2 extractor support
-
-Implements BaseL2Extractor class with full EVM compatibility.
-Includes tests and documentation.
-
-Closes #42
-```
-
-```
-fix(loader): handle null parent_hash in reorg detection
-
-Previously crashed when parent_hash was None. Now handles
-this edge case gracefully.
-
-Fixes #38
-```
-
-### Commit Best Practices
-
-- Keep commits focused and atomic
-- Write clear, descriptive messages
-- Reference issues when applicable
-- Don't include unrelated changes
+---
 
 ## Pull Request Process
 
 ### Before Submitting
 
-Checklist before opening a PR:
+- [ ] Tests pass (`uv run pytest`)
+- [ ] Code is linted (`uv run ruff check .`)
+- [ ] Type checking passes (`uv run mypy src/`)
+- [ ] Code is formatted (`uv run ruff format .`)
+- [ ] Documentation is updated (if needed)
+- [ ] CHANGELOG is updated (for significant changes)
 
-- [ ] All tests passing (`uv run pytest`)
-- [ ] Code linted (`uv run ruff check .`)
-- [ ] Type checking passing (`uv run mypy src/`)
-- [ ] Documentation updated
-- [ ] Examples added (if applicable)
-- [ ] CHANGELOG.md updated (if applicable)
+### PR Template
 
-### Opening a Pull Request
+```markdown
+## Description
+Brief description of what this PR does
 
-1. **Push your branch**:
-   ```bash
-   git push origin feature/your-feature-name
-   ```
+## Changes Made
+- Added PolygonExtractor class
+- Updated CLI to support `--chain polygon`
+- Added tests for Polygon-specific fields
 
-2. **Open PR on GitHub**: Click "Compare & pull request"
+## Testing
+- [ ] Added unit tests
+- [ ] Tested locally with Polygon testnet
+- [ ] All existing tests pass
 
-3. **Fill out the PR template**:
-   - Describe what changed and why
-   - Reference related issues
-   - Include screenshots/examples if relevant
-   - Note any breaking changes
+## Screenshots (if applicable)
+[Add screenshots showing new functionality]
 
-4. **Request review**: Tag relevant maintainers
-
-### PR Title Format
-
-Use conventional commit format:
-
-```
-feat(extractors): add Polygon support
-fix(cli): handle keyboard interrupts gracefully
-docs(readme): update installation instructions
+## Related Issues
+Closes #123
 ```
 
-### Code Review
+### Review Process
 
-**What to Expect:**
-- Maintainers will review your code
-- You may be asked to make changes
-- Discussion about implementation approaches
-- Approval when ready to merge
+1. A maintainer will review your PR
+2. Address any feedback or requested changes
+3. Once approved, your PR will be merged!
 
-**Responding to Feedback:**
-- Be open to suggestions
-- Ask questions if unclear
-- Make requested changes promptly
-- Push updates to the same branch
+We aim to review PRs within 48 hours. Thank you for your patience!
 
-### After Approval
-
-Once approved:
-1. Maintainer will merge your PR
-2. Your contribution will be in the next release
-3. You'll be added to contributors list
-
-## Development Tips
-
-### Running Live Tests
-
-Test against live blockchains:
-
-```bash
-# Ethereum mainnet
-uv run chainetl sync --chain ethereum --start-block 18000000 --count 1
-
-# Base L2
-uv run chainetl sync --chain base --start-block 10000000 --count 1
-```
-
-### Debugging
-
-Use structured logging:
-
-```python
-import structlog
-
-logger = structlog.get_logger()
-logger.info("processing_block", block_number=block_number)
-logger.error("extraction_failed", error=str(e), block=block_number)
-```
-
-### Testing Database Operations
-
-Use SQLite for fast testing:
-
-```python
-from chainetl.loaders.postgres import PostgresLoader
-
-# In-memory SQLite for tests
-loader = PostgresLoader("sqlite:///:memory:")
-```
-
-## Project Structure
-
-```
-chainetl/
-├── src/chainetl/          # Source code
-│   ├── cli.py             # CLI commands
-│   ├── config.py          # Configuration
-│   ├── extractors/        # Blockchain extractors
-│   ├── loaders/           # Data loaders
-│   ├── models/            # Pydantic models
-│   └── utils/             # Utilities
-├── tests/                 # Test suite
-├── examples/              # Usage examples
-├── docs/                  # Documentation
-└── README.md              # Project readme
-```
+---
 
 ## Adding a New Chain
 
-To add support for a new blockchain:
+Adding support for a new EVM-compatible chain takes about 2 hours. Here's how:
 
-1. **Create extractor** in `src/chainetl/extractors/`:
-   ```python
-   class PolygonExtractor(BaseExtractor):
-       def chain_name(self) -> str:
-           return "polygon"
-       # ... implement required methods
-   ```
+### 1. Create the Extractor
 
-2. **Update CLI** in `src/chainetl/cli.py`:
-   ```python
-   elif chain == "polygon":
-       extractor = PolygonExtractor(rpc_url=settings.polygon_rpc_url)
-   ```
+Create `src/chainetl/extractors/polygon.py`:
 
-3. **Add tests** in `tests/test_extractors.py`
+```python
+from chainetl.extractors.base import BaseExtractor
+from chainetl.models.block import Block
+from chainetl.utils.rpc import RPCClient
 
-4. **Update documentation**:
-   - README.md
-   - examples/polygon.md
-   - .env.example
+class PolygonExtractor(BaseExtractor):
+    def __init__(self, rpc_url: str):
+        self.rpc = RPCClient(rpc_url)
+        self._chain_name = "polygon"
+
+    @property
+    def chain_name(self) -> str:
+        return self._chain_name
+
+    def extract_block(self, block_number: int) -> Block:
+        raw_block = self.rpc.call("eth_getBlockByNumber", [hex(block_number), True])
+        return Block(
+            chain=self.chain_name,
+            number=int(raw_block["number"], 16),
+            hash=raw_block["hash"],
+            parent_hash=raw_block["parentHash"],
+            timestamp=int(raw_block["timestamp"], 16),
+            gas_used=int(raw_block["gasUsed"], 16),
+            gas_limit=int(raw_block["gasLimit"], 16),
+        )
+
+    def extract_blocks(self, start_block: int, end_block: int) -> list[Block]:
+        return [self.extract_block(i) for i in range(start_block, end_block + 1)]
+
+    def extract_latest_block_number(self) -> int:
+        result = self.rpc.call("eth_blockNumber", [])
+        return int(result, 16)
+```
+
+### 2. Update Config
+
+Add to `src/chainetl/config.py`:
+
+```python
+SUPPORTED_CHAINS = {
+    "ethereum": ...,
+    "base": ...,
+    "polygon": {
+        "rpc_url_env": "POLYGON_RPC_URL",
+        "extractor_class": "PolygonExtractor",
+    },
+}
+```
+
+### 3. Add Tests
+
+Create `tests/test_polygon.py`:
+
+```python
+import pytest
+from chainetl.extractors.polygon import PolygonExtractor
+
+def test_polygon_extract_block():
+    extractor = PolygonExtractor("https://polygon-rpc.com")
+    block = extractor.extract_block(50000000)
+
+    assert block.chain == "polygon"
+    assert block.number == 50000000
+    assert block.hash.startswith("0x")
+```
+
+### 4. Update Documentation
+
+- Add Polygon to README supported chains list
+- Create `examples/polygon.md` guide
+- Update `.env.example` with `POLYGON_RPC_URL`
+
+### 5. Submit PR
+
+That's it! Submit your PR with:
+- New extractor class
+- Tests
+- Documentation
+- Example usage
+
+---
+
+## Coding Standards
+
+### Python Style Guide
+
+We follow [PEP 8](https://peps.python.org/pep-0008/) with these tools:
+- **Ruff** for linting and formatting
+- **mypy** for type checking
+- **Pydantic** for data validation
+
+### Code Patterns
+
+**Use type hints:**
+```python
+# Good
+def extract_block(self, block_number: int) -> Block:
+    ...
+
+# Bad
+def extract_block(self, block_number):
+    ...
+```
+
+**Use Pydantic models:**
+```python
+# Good
+from pydantic import BaseModel
+
+class Block(BaseModel):
+    number: int
+    hash: str
+
+# Bad
+block = {"number": 123, "hash": "0x..."}
+```
+
+**Handle errors gracefully:**
+```python
+# Good
+try:
+    block = extractor.extract_block(123)
+except RPCError as e:
+    logger.error(f"Failed to extract block: {e}")
+    raise
+
+# Bad
+block = extractor.extract_block(123)  # No error handling
+```
+
+---
+
+## Testing Guidelines
+
+### Test Coverage
+
+We aim for **80%+ test coverage**. Current coverage: **89%**
+
+### Writing Tests
+
+**Structure:**
+```python
+import pytest
+from chainetl.extractors.ethereum import EthereumExtractor
+
+class TestEthereumExtractor:
+    def test_extract_block_returns_correct_chain(self):
+        extractor = EthereumExtractor("https://eth.llamarpc.com")
+        block = extractor.extract_block(18000000)
+        assert block.chain == "ethereum"
+
+    def test_extract_block_handles_invalid_number(self):
+        extractor = EthereumExtractor("https://eth.llamarpc.com")
+        with pytest.raises(RPCError):
+            extractor.extract_block(-1)
+```
+
+**Run tests:**
+```bash
+# All tests
+uv run pytest
+
+# Specific test
+uv run pytest tests/test_extractors.py::TestEthereumExtractor::test_extract_block_returns_correct_chain
+
+# With coverage
+uv run pytest --cov=src --cov-report=html
+
+# View coverage report
+open htmlcov/index.html
+```
+
+---
 
 ## Getting Help
 
-**Questions?**
-- Open a GitHub Discussion for general questions
-- Comment on relevant issues
-- Reach out to maintainers
+### Where to Ask Questions
 
-**Stuck?**
-- Review existing code for examples
-- Check the documentation
-- Ask in your PR or issue
+- **GitHub Discussions:** General questions and ideas
+- **GitHub Issues:** Bug reports and feature requests
+- **README:** Check the FAQ section first
+
+### Community
+
+- Star the repo if you find it useful! ⭐
+- Share your use case or project using ChainETL
+- Help others by answering questions
+
+---
 
 ## Recognition
 
 Contributors are recognized in:
-- README.md contributors section
-- Release notes
-- GitHub contributors page
-
-Thank you for contributing to ChainETL!
+- GitHub contributors list
+- Release notes for significant contributions
+- Special thanks in README for major features
 
 ---
 
-**Questions?** Open an issue or discussion on GitHub.
+## License
+
+By contributing to ChainETL, you agree that your contributions will be licensed under the Apache 2.0 License.
+
+---
+
+## Thank You!
+
+Your contributions make ChainETL better for everyone. We appreciate your time and effort! 🙏
+
+**Questions?** Feel free to open an issue or start a discussion.
+
+**Ready to contribute?** Fork the repo and start coding! 🚀
+
+---
+
+<div align="center">
+
+**Built by [Kofi](https://github.com/kofikwarba) and contributors like you**
+
+[Report Bug](https://github.com/kofikwarba/chainetl/issues) • [Request Feature](https://github.com/kofikwarba/chainetl/issues) • [Discussions](https://github.com/kofikwarba/chainetl/discussions)
+
+</div>
